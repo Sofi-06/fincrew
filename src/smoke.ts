@@ -22,4 +22,12 @@ await j("PUT", "/api/budget/rules", { category: "comida", monthly_limit: 250000,
 const r2 = await j("POST", "/api/agents/savings/run");
 ok(r2.created.length === 0, "sin duplicar aún en el mismo mes");
 console.log((await j("POST", "/api/chat", { text: "cuánto gasté en comida" })).reply);
+const fa = await j("GET", "/api/front/approvals");
+ok(fa.pending.length === 3 && fa.pending[0].id === "transfer", "front: 3 aprobaciones pendientes");
+ok((await j("POST", "/api/front/approvals/transfer/approve")).status === "approved", "front: aprobar transfer");
+ok((await j("GET", "/api/front/approvals")).pending.length === 2, "front: quedan 2");
+ok((await j("GET", "/api/front/budget")).categories.length === 6, "front: 6 categorias");
+ok((await j("GET", "/api/front/agents")).length === 4, "front: 4 agentes");
+ok((await j("GET", "/api/front/activity")).entries[0].title === "Transferencia a ahorro", "front: actividad con aprobacion");
+ok((await j("POST", "/api/front/chat", { text: "saldo" })).agent.from === "agent", "front: chat");
 srv.close();
