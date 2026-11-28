@@ -1,0 +1,25 @@
+export {};
+process.env.DB_PATH = ":memory:";
+const { app } = await import("./server.js");
+const srv = app.listen(0);
+const base = `http://localhost:${(srv.address() as any).port}`;
+const j = async (m: string, p: string, b?: unknown) => (await fetch(base + p, { method: m, headers: { "content-type": "application/json" }, body: b ? JSON.stringify(b) : undefined })).json() as Promise<any>;
+const ok = (c: boolean, m: string) => { console.log((c ? "OK   " : "FAIL ") + m); if (!c) process.exitCode = 1; };
+
+const home = await j("GET", "/api/home");
+ok(home.budget.find((b: any) => b.category === "comida").percent === 93, "comida va en 93%");
+const run = await j("POST", "/api/agents/savings/run");
+ok(run.created.length === 1, "agente crea 1 propuesta (comida; transporte 65% no alcanza umbral)");
+ok((await j("POST", "/api/agents/savings/run")).created.length === 0, "no duplica propuesta");
+const pend = await j("GET", "/api/approvals");
+ok(pend.length === 1 && pend[0].amount === 50000, "propuesta pendiente de $50.000");
+const before = (await j("GET", "/api/home")).balances[0].amount;
+ok((await j("POST", `/api/approvals/${pend[0].id}/approve`)).status === "executed", "aprobar ejecuta");
+ok(before - (await j("GET", "/api/home")).balances[0].amount === 50000, "saldo bajó 50.000");
+ok((await j("POST", `/api/approvals/${pend[0].id}/approve`)).error !== undefined, "no se aprueba dos veces");
+ok((await j("GET", "/api/activity"))[0].message.includes("Aprobado por ti"), "actividad registra aprobación");
+await j("PUT", "/api/budget/rules", { category: "comida", monthly_limit: 250000, max_transfer: 40000, target_pot: "pot-viaje" });
+const r2 = await j("POST", "/api/agents/savings/run");
+ok(r2.created.length === 0, "sin duplicar aún en el mismo mes");
+console.log((await j("POST", "/api/chat", { text: "cuánto gasté en comida" })).reply);
+srv.close();
