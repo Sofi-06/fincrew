@@ -1,0 +1,61 @@
+# Fincrew API (contrato para el front)
+
+Base: `http://localhost:3000` (variable PORT). Todas las rutas de datos van bajo `/api`. JSON en request y response. CORS abierto (CORS_ORIGIN lo restringe). Montos en COP, enteros (sin decimales). Fechas ISO 8601 UTC.
+Errores: HTTP 4xx/5xx con `{ "error": "mensaje" }`; en validación (400) `error` es la lista de problemas.
+`GET /health` -> `{ "ok": true, "belo": "mock" | "mcp" }`
+
+## Pantalla Inicio
+`GET /api/home`
+```json
+{ "mode":"mock",
+  "balances":[{"currency":"COP","amount":1250000}],
+  "pots":[{"id":"pot-viaje","name":"Viaje","currency":"COP","balance":200000}],
+  "budget":[{"category":"comida","limit":300000,"spent":280000,"percent":93}],
+  "pendingApprovals":0,
+  "recentActivity":[ /* hasta 5 items de Actividad */ ] }
+```
+`mode` = "mock" (datos simulados) o "mcp" (Belo real). Úsalo para mostrar un aviso "datos simulados".
+
+## Pantalla Presupuesto
+`GET /api/budget`
+```json
+{ "rules":[{"id":1,"category":"comida","monthly_limit":300000,"alert_at":0.8,"max_transfer":50000,"target_pot":"pot-viaje"}],
+  "monthlySavingsGoal":100000 }
+```
+- `alert_at`: fracción del límite en la que el agente se activa. `max_transfer`: tope por propuesta (el agente nunca propone más). `target_pot`: id de alcancía destino.
+
+`PUT /api/budget/rules` (crea o actualiza por `category`)
+Body: `{"category":"comida","monthly_limit":300000,"alert_at":0.8,"max_transfer":50000,"target_pot":"pot-viaje"}` (alert_at, max_transfer, target_pot opcionales) -> `{"ok":true}`
+`DELETE /api/budget/rules/:category` -> `{"ok":true}`
+`PUT /api/budget/savings-goal` Body `{"amount":100000}` -> `{"ok":true}`
+
+## Pantalla Agentes
+`GET /api/agents` -> `[{"id":"savings","name":"Agente de ahorro","kind":"savings","enabled":1},{"id":"payments",...}]` (`enabled` viene como 1/0)
+`PATCH /api/agents/:id` Body `{"enabled":false}` (booleano) -> `{"ok":true}`
+`POST /api/agents/savings/run` (revisa ahora) -> `{"created":[1]}` ids de propuestas nuevas; `{"created":[]}` si todo va bien o ya hay propuesta del mes; `{"created":[],"skipped":"agente desactivado"}`.
+
+## Pantalla Conversación
+`GET /api/chat` -> últimos 50: `[{"id":1,"ts":"...","role":"user"|"agent","text":"..."}]`
+`POST /api/chat` Body `{"text":"cuánto gasté en comida"}` (1-500 chars) -> `{"reply":"comida: $280.000 de $300.000 (93%)."}`
+Entiende: saldo, alcancías, gasto/presupuesto por categoría, "revisa/propón" (dispara el agente).
+
+## Pantalla Aprobaciones
+`GET /api/approvals?status=pending` (default) | `executed` | `approved` | `rejected` | `failed` | `all`
+```json
+[{"id":1,"agent_id":"savings","category":"comida","period":"2026-11","amount":50000,"currency":"COP",
+  "to_pot_id":"pot-viaje","to_pot_name":"Viaje",
+  "reason":"Ya llevas $280.000 de $300.000 en comida (93%). ... Solo se mueve si tú dices que sí.",
+  "status":"pending","created_at":"...","decided_at":null,"result":null}]
+```
+Estados: `pending` (espera a la persona), `executed` (plata movida), `approved` (aprobada, falta el código de Belo al correo; modo mcp), `rejected`, `failed` (`result` dice por qué).
+`POST /api/approvals/:id/approve` -> `{"status":"executed"}` | `{"status":"approved","message":"Belo envió un código a tu correo..."}` | `{"status":"failed","message":"Saldo insuficiente."}`
+`POST /api/approvals/:id/reject` -> `{"status":"rejected"}`
+Aprobar/rechazar una propuesta que ya no está `pending` -> 409 `{"error":"La propuesta ya está executed"}`. Propuesta inexistente -> 404.
+
+## Pantalla Actividad
+`GET /api/activity` -> últimos 100, más nuevo primero:
+`[{"id":2,"ts":"...","agent_id":"savings","kind":"approved","message":"Se movieron $50.000 a Viaje. Aprobado por ti.","proposal_id":1}]`
+`kind`: `proposal_created`, `approved`, `rejected`, `failed`, `check`.
+
+## Flujo de la demo
+1. `PUT /api/budget/rules` (comida 300000) -> 2. `POST /api/agents/savings/run` -> 3. `GET /api/approvals` -> 4. `POST /api/approvals/1/approve` -> 5. `GET /api/activity` y `GET /api/home`.

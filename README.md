@@ -1,0 +1,30 @@
+# Fincrew backend
+
+Agente de presupuesto y ahorro sobre el MCP de Belo (reto Banca agéntica, 30X x Makers).
+El agente propone, la persona decide: nada mueve plata sin aprobación.
+
+## Correr
+    npm install
+    npm run dev          # :3000, Belo simulado
+    npm run smoke        # prueba de punta a punta en memoria
+
+Variables: PORT, DB_PATH, CORS_ORIGIN, BELO_MODE=mock|mcp, BELO_MCP_URL, BELO_MCP_TOKEN (solo modo mcp; nunca en el repo).
+
+## API (ver API.md para request/response)
+- GET /home: saldos, alcancías, gasto vs presupuesto, aprobaciones pendientes, actividad reciente
+- GET /budget, PUT /budget/rules, DELETE /budget/rules/:category, PUT /budget/savings-goal
+- GET /agents, PATCH /agents/:id {enabled}, POST /agents/savings/run
+- GET/POST /chat
+- GET /approvals?status=pending|all, POST /approvals/:id/approve, POST /approvals/:id/reject
+- GET /activity
+
+## Reglas de seguridad
+- El agente solo crea propuestas `pending`.
+- Al aprobar se revalidan el tope por propuesta (max_transfer) y el saldo.
+- Con el MCP real, Belo pide además un código al correo; la propuesta queda `approved` hasta confirmar.
+
+## Conectar el MCP real de Belo (lo hace la persona, en su compu)
+1. `npm run belo:login`: abre el navegador, entras con tu cuenta de Belo (Google o código al correo) y apruebas. Por defecto solo lectura. El token queda en `.belo-token.json` (no se sube a git).
+2. `npm run belo:tools`: lista las tools del MCP para confirmar nombres.
+3. `BELO_MODE=mcp npm run dev`.
+Para poder pedir transferencias: `npm run belo:login -- --write` (cada una igual se aprueba con código al correo en Belo).
