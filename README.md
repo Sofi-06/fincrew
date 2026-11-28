@@ -28,3 +28,6 @@ Variables: PORT, DB_PATH, CORS_ORIGIN, BELO_MODE=mock|mcp, BELO_MCP_URL, BELO_MC
 2. `npm run belo:tools`: lista las tools del MCP para confirmar nombres.
 3. `BELO_MODE=mcp npm run dev`.
 Para poder pedir transferencias: `npm run belo:login -- --write` (cada una igual se aprueba con código al correo en Belo).
+
+## Estado del MCP de Belo
+La conexión autorizada expone 11 tools de solo lectura (belo_get_balances, belo_list_transactions, belo_list_vaults, etc.). Ninguna mueve plata, así que en modo `mcp` una propuesta aprobada queda en estado `approved` con el aviso de ejecutarla en la app de Belo. La demo con la historia completa usa el modo simulado (la cuenta real está en 0 y sin movimientos).
