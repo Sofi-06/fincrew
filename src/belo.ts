@@ -55,42 +55,97 @@ export class MockBelo implements BeloClient {
   }
 }
 
-// Real MCP adapter. Needs OAuth (dynamic client registration, no secret) done by the person:
-// the access token is provided via BELO_MCP_TOKEN. Tool names must be confirmed against the
-// MCP's tool list (tools/list) once access exists; mapped below by name lookup.
+// Real MCP adapter (Belo, https://b2b.belo.app/mcp). The connection Dani authorized exposes 11 READ-ONLY tools:
+// belo_get_balances, belo_list_transactions, belo_get_transaction, belo_get_deposit_addresses, belo_get_transfer_networks,
+// belo_list_contacts, belo_get_contact, belo_list_vaults, belo_get_vault, belo_find_pix_recipient, belo_get_pix_payout_price.
+// No tool moves money, so transferToPot never calls Belo: the approved proposal waits for the person to execute it in the Belo app.
+// Response shapes were only seen as human-readable summaries, so parsing below is defensive (several field-name variants).
+// Verify with `npm run belo:tools` and a real call once the token exists.
 export class McpBelo implements BeloClient {
   readonly mode = "mcp" as const;
   private id = 0;
+  private session: string | null = null;
+  private ready = false;
   constructor(private url = process.env.BELO_MCP_URL ?? "https://b2b.belo.app/mcp", private token = process.env.BELO_MCP_TOKEN ?? "") {
     if (!this.token && existsSync(TOKEN_FILE)) this.token = JSON.parse(readFileSync(TOKEN_FILE, "utf8")).access_token ?? "";
     if (!this.token) throw new Error("Sin token de Belo: corre `npm run belo:login` (o define BELO_MCP_TOKEN)");
   }
-  private async rpc(method: string, params: unknown) {
+  private async post(body: unknown) {
     const res = await fetch(this.url, {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${this.token}` },
-      body: JSON.stringify({ jsonrpc: "2.0", id: ++this.id, method, params }),
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        authorization: `Bearer ${this.token}`,
+        ...(this.session ? { "mcp-session-id": this.session } : {}),
+      },
+      body: JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(`MCP ${method} -> HTTP ${res.status}`);
+    const sid = res.headers.get("mcp-session-id");
+    if (sid) this.session = sid;
+    if (!res.ok) throw new Error(`MCP -> HTTP ${res.status}`);
     const text = await res.text();
-    const line = text.startsWith("event:") || text.includes("\ndata:") ? text.split("\n").find((l) => l.startsWith("data:"))!.slice(5) : text;
-    const json = JSON.parse(line);
+    if (!text.trim()) return null;
+    const dataLine = text.split("\n").find((l) => l.startsWith("data:"));
+    const json = JSON.parse(dataLine ? dataLine.slice(5) : text);
     if (json.error) throw new Error(`MCP error: ${json.error.message}`);
     return json.result;
   }
-  private async call(name: string, args: Record<string, unknown> = {}) {
+  private async init() {
+    if (this.ready) return;
+    await this.post({ jsonrpc: "2.0", id: ++this.id, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "fincrew", version: "0.1.0" } } });
+    await this.post({ jsonrpc: "2.0", method: "notifications/initialized" });
+    this.ready = true;
+  }
+  private async rpc(method: string, params: unknown) {
+    await this.init();
+    return this.post({ jsonrpc: "2.0", id: ++this.id, method, params });
+  }
+  private async call(name: string, args: Record<string, unknown> = {}): Promise<any> {
     const r = await this.rpc("tools/call", { name, arguments: args });
-    const t = r.content?.find((c: { type: string }) => c.type === "text")?.text;
-    return t ? JSON.parse(t) : r;
+    if (r?.isError) throw new Error(`Belo ${name}: ${r.content?.[0]?.text ?? "error"}`);
+    if (r?.structuredContent) return r.structuredContent;
+    const t = r?.content?.find((c: { type: string }) => c.type === "text")?.text;
+    try { return t ? JSON.parse(t) : r; } catch { return { text: t }; }
   }
   listTools() { return this.rpc("tools/list", {}); }
-  // TODO(access): confirm tool names/shapes from tools/list and map responses below.
-  async getBalances(): Promise<Balance[]> { return this.call("get_balances"); }
-  async getTransactions(sinceISO: string): Promise<Tx[]> { return this.call("get_transactions", { since: sinceISO }); }
-  async getPots(): Promise<Pot[]> { return this.call("get_pots"); }
-  async transferToPot(potId: string, amount: number, currency: string): Promise<TransferResult> {
-    const r = await this.call("transfer", { to: potId, amount, currency });
-    return { status: "needs_user_code", reference: String(r.id ?? r.reference ?? ""), message: "Belo envió un código a tu correo para confirmar." };
+
+  private list(x: any, ...keys: string[]): any[] {
+    if (Array.isArray(x)) return x;
+    for (const k of [...keys, "data", "items", "results"]) if (Array.isArray(x?.[k])) return x[k];
+    return [];
+  }
+  async getBalances(): Promise<Balance[]> {
+    const r = await this.call("belo_get_balances");
+    return this.list(r, "balances").map((b) => ({
+      currency: String(b.currency ?? b.symbol ?? b.code ?? "").toUpperCase(),
+      amount: Number(b.available ?? b.amount ?? b.balance ?? 0),
+    }));
+  }
+  async getTransactions(sinceISO: string): Promise<Tx[]> {
+    const r = await this.call("belo_list_transactions", { from: sinceISO, start_date: sinceISO });
+    return this.list(r, "transactions").map((t, i) => ({
+      id: String(t.id ?? t.transaction_id ?? i),
+      date: String(t.created_at ?? t.date ?? t.timestamp ?? "").slice(0, 10),
+      description: String(t.description ?? t.counterparty ?? t.type ?? ""),
+      // Belo has no budget categories: use its own category/type, or "otros". Map to budget categories by keyword if needed.
+      category: String(t.category ?? t.type ?? "otros").toLowerCase(),
+      amount: Math.abs(Number(t.amount ?? 0)),
+      currency: String(t.currency ?? "").toUpperCase(),
+    }));
+  }
+  async getPots(): Promise<Pot[]> {
+    const r = await this.call("belo_list_vaults");
+    return this.list(r, "vaults").map((v) => ({
+      id: String(v.id ?? v.vault_id ?? v.name),
+      name: String(v.name ?? v.currency ?? v.id),
+      currency: String(v.currency ?? "").toUpperCase(),
+      balance: Number(v.balance ?? v.amount ?? 0),
+    }));
+  }
+  async transferToPot(_potId: string, _amount: number, _currency: string): Promise<TransferResult> {
+    // This Belo connection is read-only: no transfer tool exists. Never fake an execution.
+    return { status: "needs_user_code", reference: "manual", message: "Aprobada. Esta conexión de Belo es solo de lectura: haz el movimiento tú en la app de Belo (te llega un código al correo)." };
   }
 }
 
