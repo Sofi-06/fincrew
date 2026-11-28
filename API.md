@@ -59,3 +59,32 @@ Aprobar/rechazar una propuesta que ya no está `pending` -> 409 `{"error":"La pr
 
 ## Flujo de la demo
 1. `PUT /api/budget/rules` (comida 300000) -> 2. `POST /api/agents/savings/run` -> 3. `GET /api/approvals` -> 4. `POST /api/approvals/1/approve` -> 5. `GET /api/activity` y `GET /api/home`.
+
+---
+
+# Vistas para el front de Sofi (`/api/front/*`)
+
+Base demo: `https://fincrew-b4u7.onrender.com/api/front`. Devuelven EXACTAMENTE los objetos que hoy están fijos en `src/data/dashboard.js` y `src/data/finance.js` del front (mismos nombres de campo, montos como texto "$300.000 COP"). Todo simulado y en memoria (se reinicia al dormirse el servicio). Ninguna ruta mueve dinero: aprobar solo registra la decisión. La primera llamada tras dormirse tarda ~50 s.
+
+| Pantalla / archivo del front | Reemplaza | Llamada |
+|---|---|---|
+| Home (`dashboard.js`) | `agents`, `activities` | `GET /home` -> `{mode, agents[], activities[], pendingApprovals}` |
+| Agentes (`agentProfiles`) | `agentProfiles` | `GET /agents` -> array con `id,name,icon,tone,status,description,metaLabel,metaValue,metaTotal?,progress?,tags,detail` |
+| Agentes: cambiar estado | `useState` | `PATCH /agents/:id` `{"status":"Activo"|"Pendiente"|"Pausado"}` -> agente |
+| Presupuesto (`budgetCategories`, `initialRules`) | ambos | `GET /budget` -> `{categories:[{name,icon,tone,spent,limit,color}], rules:[{id,icon,tone,title,description,enabled}]}` |
+| Presupuesto: guardar límite | `saveLimits` | `PUT /budget/categories/:name` `{"limit":600000}` (name = "Comida", "Transporte", ...) |
+| Presupuesto: activar regla | toggle | `PATCH /budget/rules/:id` `{"enabled":false}` (ids: saving, approval, limit, alerts) |
+| Aprobaciones (`approvalExamples`, `recentHistory`) | ambos + `statuses` | `GET /approvals` -> `{pending:[{id,title,amount,agent,agentIcon,icon,tone,reason,rule,time,limit,account,description,status}], history:[{title,amount,date,decision}]}` |
+| Aprobar / Rechazar | `decide()` | `POST /approvals/:id/approve` o `/reject` (ids: transfer, shopping, subscription) -> `{ok,id,status}`; 409 si ya decidida. Crea entrada en Actividad |
+| Actividad (`activityEntries`) | array y resumen | `GET /activity?category=Ahorro\|Pagos\|Auditoría` -> `{entries:[{id,agent,icon,tone,title,description,amount,time,status,category}], summary:{month,total,rows:[{label,amount,delta}]}}` |
+| Chat (`initialMessages`) | mensajes | `GET /chat` -> `{messages:[{id,from:"user"|"agent",text,time}], rule:{percent,confirmed}}` |
+| Chat: enviar | `sendMessage` | `POST /chat` `{"text":"..."}` -> `{user:{...}, agent:{...}}` (mismos campos de mensaje; la respuesta del agente sale del motor de Fincrew: saldo, presupuesto, etc.) |
+| Chat: Confirmar / Editar % | `confirmed`, `percent` | `PUT /chat/rule` `{"percent":25}` o `{"confirmed":true}` -> `{percent,confirmed}` |
+
+Notas: `status` de Actividad puede ser Completado, Pendiente, Aprobado o Rechazado (el front ya maneja los tres primeros; Rechazado se mostrará como badge "active" salvo que Sofi agregue estilo). Errores: `{error}` con 400/404/409. CORS abierto. Ejemplo de cableado:
+```js
+const API = 'https://fincrew-b4u7.onrender.com/api/front'
+const approvals = await fetch(`${API}/approvals`).then(r => r.json())
+await fetch(`${API}/approvals/transfer/approve`, { method: 'POST' })
+```
+Las rutas `/api/*` anteriores (home, budget, approvals, savings agent) siguen funcionando para el motor real.
