@@ -1,12 +1,27 @@
 import { Router } from "express";
 import { z } from "zod";
 import { agents as homeAgents, activities as homeActivities, agentProfiles, budgetCategories, approvalExamples, activityEntries } from "./frontData.js";
-import { chat } from "./agent.js";
 import type { BeloClient as Belo } from "./belo.js";
 
 // Vistas con la forma exacta que usa el front. Todo simulado y en memoria: ninguna ruta mueve dinero.
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const hhmm = () => new Intl.DateTimeFormat("es-CO", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Bogota" }).format(new Date());
+
+
+const cop = (n: number) => "$" + new Intl.NumberFormat("es-CO").format(n);
+const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+// Respuestas del chat con las mismas cifras que muestra el front (categorías, saldo, agentes, aprobaciones).
+function frontReply(text: string, s: any): string | null {
+  const t = norm(text);
+  const cat = s.categories.find((c: any) => t.includes(norm(c.name)) || (c.name === "Suscripciones" && t.includes("suscrip")));
+  if (cat) return `${cat.name}: ${cop(cat.spent)} de ${cop(cat.limit)} (${Math.round((cat.spent / cat.limit) * 100)}%).`;
+  if (/(gast|presupuesto|categor)/.test(t)) return s.categories.map((c: any) => `${c.name}: ${cop(c.spent)} de ${cop(c.limit)} (${Math.round((c.spent / c.limit) * 100)}%)`).join("; ") + ".";
+  if (/(saldo|cuanto tengo|dinero)/.test(t)) return "Saldo total: $8.450.000. Ahorrado: $2.300.000. Disponible: $6.150.000.";
+  if (/(pendiente|aprobaci)/.test(t)) { const n = s.approvals.filter((a: any) => a.status === "pending"); return n.length ? `Tienes ${n.length} pendiente(s): ` + n.map((a: any) => `${a.title} ${a.amount}`).join(", ") + ". Nada se mueve sin tu aprobación." : "No tienes aprobaciones pendientes."; }
+  if (/(regla|ahorro|ahorrar)/.test(t)) return `Regla de ahorro: separar el ${s.chatRule.percent}% de cada ingreso${s.chatRule.confirmed ? " (confirmada)" : " (sin confirmar)"}. Meta: $400.000 de $1.000.000.`;
+  if (/(agente|equipo)/.test(t)) return s.agents.map((a: any) => `${a.name}: ${a.status}`).join("; ") + ".";
+  return null;
+}
 
 export function frontRouter(belo: Belo) {
   const r = Router();
@@ -91,7 +106,7 @@ export function frontRouter(belo: Belo) {
     const time = hhmm();
     const user = { id: Date.now(), from: "user", text, time };
     let reply: string;
-    try { reply = await chat(belo, text); } catch { reply = "Tomé nota de tu mensaje."; }
+    reply = frontReply(text, s) ?? "Tomé nota. Puedo contarte tu saldo, tus categorías de presupuesto, tus reglas de ahorro y tus aprobaciones pendientes.";
     const agent = { id: Date.now() + 1, from: "agent", text: reply, time };
     s.chat.push(user, agent);
     res.json({ user, agent });
