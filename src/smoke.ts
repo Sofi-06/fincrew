@@ -30,4 +30,5 @@ ok((await j("GET", "/api/front/budget")).categories.length === 6, "front: 6 cate
 ok((await j("GET", "/api/front/agents")).length === 4, "front: 4 agentes");
 ok((await j("GET", "/api/front/activity")).entries[0].title === "Transferencia a ahorro", "front: actividad con aprobacion");
 ok((await j("POST", "/api/front/chat", { text: "saldo" })).agent.from === "agent", "front: chat");
+ok((await j("POST", "/api/front/chat", { text: "cuánto gasté en comida" })).agent.text.startsWith("Comida: $450.000 de $600.000 (75%)"), "front: chat alineado con front");
 srv.close();
