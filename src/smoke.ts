@@ -33,4 +33,14 @@ ok((await j("POST", "/api/front/chat", { text: "saldo" })).agent.from === "agent
 ok((await j("POST", "/api/front/chat", { text: "cuánto gasté en comida" })).agent.text.startsWith("En Comida llevas $450.000 de $600.000 (75%)"), "front: chat alineado con front");
 ok((await j("GET", "/api/front/belo")).connected === false, "front: /belo sin token -> connected:false");
 const why = (await j("POST", "/api/front/chat", { text: "por qué me propusiste eso" })).agent.text; console.log(why); ok(why.includes("Regla") || why.includes("regla"), "front: chat explica razón y regla");
+{
+  const bad = await fetch(base + "/api/front/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "demo@fincrew.app", password: "mal" }) });
+  ok(bad.status === 401, "auth: clave incorrecta -> 401");
+  const login = await j("POST", "/api/front/auth/login", { email: "demo@fincrew.app", password: "Demo1234" });
+  ok(!!login.token && login.user.email === "demo@fincrew.app", "auth: login demo");
+  const me = await (await fetch(base + "/api/front/auth/me", { headers: { authorization: "Bearer " + login.token } })).json() as any;
+  ok(me.user.name === "Demo Fincrew", "auth: me");
+  const reg = await j("POST", "/api/front/auth/register", { name: "Juez", email: "juez@test.co", password: "secreto1" });
+  ok(!!reg.token, "auth: registro");
+}
 srv.close();
