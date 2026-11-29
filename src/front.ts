@@ -89,7 +89,17 @@ export function frontRouter(belo: Belo) {
       { id: 3, from: "agent", text: "Así tu dinero se ahorra sin que tengas que hacerlo manualmente, y te acercas más rápido a tus metas. ¿Te parece bien?", time: "09:14" },
     ] as any[],
     chatRule: { percent: 20, confirmed: false },
+    audit: [] as any[],
   };
+  // Registro de auditoría: qué propuso el agente, por qué (regla + datos vistos) y quién decidió. Nada aquí mueve dinero.
+  const dataSeen: Record<string, string[]> = {
+    transfer: ["Ingreso del mes: $1.500.000 COP", "Regla activa: ahorro del 20%", "Saldo disponible: $6.150.000", "Tope por propuesta: $1.000.000 COP"],
+    shopping: ["Gasto promedio en compras en línea: por debajo de $350.000", "Compra propuesta: $350.000 COP", "Tope por propuesta: $500.000 COP"],
+    subscription: ["Servicio nuevo, sin historial de pagos", "Cobro propuesto: $29.900 COP", "Tope por propuesta: $200.000 COP"],
+  };
+  const stamp = () => `Hoy, ${hhmm()}`;
+  for (const a of s.approvals) s.audit.push({ id: `${a.id}-propuesta`, proposalId: a.id, event: "propuesta", by: "agente", agent: a.agent, title: a.title, amount: a.amount, reason: a.reason, rule: a.rule, dataSeen: dataSeen[a.id] ?? [], decision: "pendiente", movedMoney: false, at: a.time });
+  s.audit.reverse();
   const find = (list: any[], key: string, v: string) => list.find((x) => String(x[key]) === v);
   const nf = (res: any) => res.status(404).json({ error: "no encontrado" });
 
@@ -127,11 +137,28 @@ export function frontRouter(belo: Belo) {
     if (a.status !== "pending") return res.status(409).json({ error: "ya decidida" });
     a.status = decision;
     s.history.unshift({ title: a.title, amount: a.amount, date: "Hoy", decision });
+    s.audit.unshift({ id: `${a.id}-${decision}`, proposalId: a.id, event: decision === "approved" ? "aprobada" : "rechazada", by: "usuario", agent: a.agent, title: a.title, amount: a.amount, reason: a.reason, rule: a.rule, dataSeen: dataSeen[a.id] ?? [], decision, movedMoney: false, at: stamp() });
     s.activity.unshift({ id: Date.now(), agent: a.agent, icon: a.agentIcon, tone: a.tone, title: a.title, description: decision === "approved" ? "Aprobaste esta solicitud (simulado, no se movió dinero)." : "Rechazaste esta solicitud.", amount: a.amount, time: `Hoy, ${hhmm()}`, status: decision === "approved" ? "Aprobado" : "Rechazado", category: a.agent.startsWith("Savings") ? "Ahorro" : "Pagos" });
     res.json({ ok: true, id: a.id, status: decision });
   };
   r.post("/approvals/:id/approve", decide("approved"));
   r.post("/approvals/:id/reject", decide("rejected"));
+
+  r.get("/audit", (_, res) => {
+    const n = (e: string) => s.audit.filter((x) => x.event === e).length;
+    res.json({ entries: s.audit, summary: { proposals: n("propuesta"), approved: n("aprobada"), rejected: n("rechazada"), pending: s.approvals.filter((a) => a.status === "pending").length, moneyMoved: 0 }, note: "Cada propuesta guarda la regla, los datos que vio el agente y quién decidió. El agente propone; la persona decide." });
+  });
+
+  // Límites del agente: qué puede y qué no puede hacer.
+  r.get("/limits", (_, res) => res.json({
+    mode: belo.mode,
+    humanApproval: true,
+    can: ["Leer saldos, alcancías y movimientos (solo lectura)", "Calcular tu gasto contra el presupuesto", "Proponer ahorros y pagos con la razón y la regla", "Explicarte por qué propuso algo"],
+    cannot: ["Mover dinero sin tu aprobación", "Aprobar sus propias propuestas", "Pasar los topes que definiste", "Pedir ni guardar tus claves"],
+    limits: { perProposal: "$1.000.000 COP", perAgentMonthly: "$500.000 COP", approvalAbove: "$200.000 COP" },
+    belo: { access: "solo lectura", tools: 11, canMoveMoney: false },
+    rules: s.rules.map((x) => ({ id: x.id, title: x.title, enabled: x.enabled })),
+  }));
 
   // Actividad (activityEntries); ?category=Ahorro|Pagos|Auditoría
   r.get("/activity", (req, res) => {
