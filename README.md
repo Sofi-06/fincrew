@@ -12,8 +12,8 @@ Tres proyectos, cada uno en su carpeta, con su historial de commits conservado (
 
 | Carpeta | Qué es | Repo original |
 | --- | --- | --- |
-| `front/` | La app web que se abre en el navegador. El diseño es el de Sofi. | [Sofi-06/BancaAgentica-front](https://github.com/Sofi-06/BancaAgentica-front) |
-| `back/` | El agente de presupuesto y ahorro (el de Dani). Corre en el puerto 3000 y lee Belo por MCP, solo lectura. | [danimorenocr/fincrew](https://github.com/danimorenocr/fincrew) |
+| `front/` | La app web que se abre en el navegador. | [Sofi-06/BancaAgentica-front](https://github.com/Sofi-06/BancaAgentica-front) |
+| `back/` | El agente de presupuesto y ahorro. Corre en el puerto 3000 y lee Belo por MCP, solo lectura. | [danimorenocr/fincrew](https://github.com/danimorenocr/fincrew) |
 | `movil/` | La app de teléfono en Flutter, con la cara de la pantalla de inicio de Belo, sobre el mismo agente. | [manuelcastrobarinas/fincrew_movil](https://github.com/manuelcastrobarinas/fincrew_movil) |
 
 Cada carpeta tiene su propio README con pantallazos y el detalle de su parte.
@@ -69,5 +69,6 @@ Necesitas una versión reciente de Flutter (Dart ^3.14; si tu Flutter es viejo, 
 ## El equipo
 
 - **Sofi**: el diseño y el front web.
-- **Dani**: el agente y el backend.
+- **Juli**: el agente.
+- **Dani**: el backend.
 - **Manuel**: unió las pantallas con los datos de Belo y armó la app de teléfono.
