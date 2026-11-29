@@ -41,6 +41,8 @@ Antes de ejecutar, el backend revisa otra vez tu tope y tu saldo. Y si Belo pide
 "Fincrew muestra que un agente puede cuidar tu plata sin quitarte el control: reglas tuyas, aprobación tuya, explicaciones claras. El código es público y se conecta al MCP de Belo. Gracias."
 
 ## Notas para grabar
+- Las fotos de esas pantallas, tomadas con el agente en marcha, están en el README de BancaAgentica-front. Las del teléfono están en el README de `fincrew_movil`.
+- Después de esas fotos, Farmatodo (un retiro de $22.000 sin categoría) se mandó a comida. El presupuesto pasó a $302.000 de $300.000, el 101%. La propuesta de $50.000 sigue escrita con el 93% de cuando se creó.
 - Mostrar el repo público y la URL del demo desplegado en los últimos segundos o en la descripción.
 - Si el MCP real no queda listo, decir con honestidad que la demo usa datos simulados (el reto lo permite) y mostrar el MCP funcionando en Claude, si se alcanza.
 - Cubre los criterios: Impacto (problema real y miedo a la IA), Innovación (agente con límites y aprobación), Técnica (MCP + guardrails), Implementación (flujo completo), Presentación (3 partes claras).
