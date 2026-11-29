@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fincrew: tus reglas, tu aprobación</title>
+  <meta name="description" content="Un equipo de agentes que cuida tu plata sobre Belo: tú pones las reglas, tú apruebas.">
+  <meta property="og:title" content="Fincrew">
+  <meta property="og:description" content="Un equipo de agentes que cuida tu plata sobre Belo: tú pones las reglas, tú apruebas.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23315443'/%3E%3Ctext x='16' y='23' font-size='19' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'%3EF%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+
+  <header class="hero">
+    <h1>Fincrew</h1>
+    <p class="lead">Un equipo de agentes que cuida tu plata sobre Belo: tú pones las reglas, tú apruebas.</p>
+    <a class="button big" href="https://fincrew-app.onrender.com" target="_blank" rel="noopener">Probar el demo</a>
+    <p class="note">La primera carga puede tardar ~1 min.</p>
+    <p class="note">Cuenta demo: <code>demo@fincrew.app</code> / <code>Demo1234</code></p>
+  </header>
+
+  <section aria-labelledby="t-video">
+    <h2 id="t-video">El video (3 min)</h2>
+    <!-- Pon el ID de YouTube en data-youtube (lo que va después de "v=" o de "youtu.be/"). -->
+    <div class="video" id="video" data-youtube="">
+      <p>El video estará disponible pronto.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-probar">
+    <h2 id="t-probar">Probar ahora</h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Web <span class="tag ok">en vivo</span></h3>
+        <ol>
+          <li>Abre el demo y entra con la cuenta de prueba.</li>
+          <li>Mira <strong>Presupuesto</strong>: ahí están las reglas.</li>
+          <li>En <strong>Aprobaciones</strong>, aprueba o rechaza una propuesta.</li>
+        </ol>
+        <dl class="creds">
+          <dt>Correo</dt><dd><code>demo@fincrew.app</code></dd>
+          <dt>Clave</dt><dd><code>Demo1234</code></dd>
+        </dl>
+        <a class="button" href="https://fincrew-app.onrender.com" target="_blank" rel="noopener">Abrir la web</a>
+        <p class="note">La primera carga puede tardar ~1 min.</p>
+        <p class="note status" id="status" role="status" hidden></p>
+      </article>
+
+      <article class="card">
+        <h3>Móvil <span class="tag wip">en desarrollo</span></h3>
+        <p>App en Flutter sobre el mismo agente. Por ahora solo corre en local.</p>
+        <p>Necesitas Node y una versión reciente de Flutter (Dart 3.14 o más).</p>
+<pre><code>git clone https://github.com/Sofi-06/fincrew.git
+cd fincrew/back
+npm install
+npm run dev
+
+# en otra terminal, desde fincrew/
+cd movil
+flutter pub get
+flutter run -d chrome</code></pre>
+        <a class="button ghost" href="https://github.com/Sofi-06/fincrew/tree/main/movil" target="_blank" rel="noopener">Ver el código móvil</a>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-reglas">
+    <h2 id="t-reglas">Las 3 reglas</h2>
+    <div class="grid three">
+      <article class="card"><span class="num">1</span><h3>Límites tuyos</h3><p>Tú defines el presupuesto, los topes y la meta de ahorro.</p></article>
+      <article class="card"><span class="num">2</span><h3>Tú decides</h3><p>El agente propone y nada se mueve sin tu aprobación.</p></article>
+      <article class="card"><span class="num">3</span><h3>Explicación simple</h3><p>Cada propuesta dice qué quiere hacer, por qué y con qué datos.</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-como">
+    <h2 id="t-como">Cómo funciona</h2>
+    <ol class="flow">
+      <li><strong>Belo (MCP)</strong><span>Saldos, movimientos y alcancías</span></li>
+      <li><strong>Agente</strong><span>Compara el gasto y propone</span></li>
+      <li><strong>Reglas y guardrails</strong><span>Tope por propuesta, meta del mes y saldo</span></li>
+      <li class="you"><strong>Tu aprobación</strong><span>Apruebas o rechazas; queda en auditoría</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="t-real">
+    <h2 id="t-real">Qué es real y qué es simulado</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Parte</th><th scope="col">Estado</th><th scope="col">Detalle</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Reglas, propuestas, aprobación y auditoría</th><td><span class="tag ok">real</span></td><td>La lógica corre en el agente; los topes y el saldo se revisan otra vez al aprobar.</td></tr>
+          <tr><th scope="row">Datos del demo público</th><td><span class="tag wip">simulado</span></td><td>Saldos y movimientos inventados, compartidos entre todas las cuentas.</td></tr>
+          <tr><th scope="row">Conexión con Belo por MCP</th><td><span class="tag part">real, solo local</span></td><td>Solo lectura y con tu propio token. El demo público no la usa.</td></tr>
+          <tr><th scope="row">Mover plata a la alcancía</th><td><span class="tag wip">simulado</span></td><td>Nada mueve dinero real. Con Belo conectado, lo aprobado queda para hacerlo en su app.</td></tr>
+          <tr><th scope="row">Equipo de agentes</th><td><span class="tag part">parcial</span></td><td>El de ahorro propone; el de pagos solo observa; presupuesto y auditoría aún no corren solos.</td></tr>
+          <tr><th scope="row">Chat</th><td><span class="tag part">sin LLM</span></td><td>Responde con reglas y plantillas, no con un modelo de lenguaje.</td></tr>
+          <tr><th scope="row">App móvil</th><td><span class="tag wip">en desarrollo</span></td><td>Corre en local; todavía no se probó en un teléfono físico.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-equipo">
+    <h2 id="t-equipo">Equipo</h2>
+    <div class="grid four">
+      <article class="card"><h3>Dani</h3><p>Backend del agente: API, acceso de usuarios, auditoría y límites.</p></article>
+      <article class="card"><h3>Sofia</h3><p>App web, pantallas de acceso y unión del monorepo.</p></article>
+      <article class="card"><h3>Manuel</h3><p>App móvil, conexión de las pantallas con el agente, datos de Belo y pruebas.</p></article>
+      <!-- Falta describir el aporte de Juliana. -->
+      <article class="card"><h3>Juliana</h3><p>Equipo Fincrew.</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-codigo">
+    <h2 id="t-codigo">Código</h2>
+    <p>Todo está en un solo repositorio público.</p>
+    <div class="grid three">
+      <a class="card link" href="https://github.com/Sofi-06/fincrew/tree/main/back" target="_blank" rel="noopener"><h3>back/</h3><p>El agente y su API.</p></a>
+      <a class="card link" href="https://github.com/Sofi-06/fincrew/tree/main/front" target="_blank" rel="noopener"><h3>front/</h3><p>La app web.</p></a>
+      <a class="card link" href="https://github.com/Sofi-06/fincrew/tree/main/movil" target="_blank" rel="noopener"><h3>movil/</h3><p>La app en Flutter.</p></a>
+    </div>
+    <p><a href="https://github.com/Sofi-06/fincrew" target="_blank" rel="noopener">Ver el monorepo completo</a></p>
+  </section>
+
+</main>
+
+<footer>
+  <p><strong>Reto Belo, 30X</strong></p>
+  <p>Contacto: <a href="https://github.com/Sofi-06/fincrew/issues" target="_blank" rel="noopener">escríbenos en GitHub</a></p>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
