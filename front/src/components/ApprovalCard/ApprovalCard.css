@@ -1,0 +1,21 @@
+.approval-card { padding: 19px 22px 22px; }
+.approval-card__heading { display: flex; align-items: center; gap: 15px; min-height: 42px; padding-bottom: 13px; border-bottom: 1px solid #e8e5e0; }
+.approval-card__heading .section-heading { font-size: 22px; }
+.approval-card__heading .text-link { margin-left: auto; }
+.approval-card__count { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; border-radius: 50%; background: #ffc35c; font-size: 15px; font-weight: 800; }
+.approval-card__body { display: flex; align-items: center; gap: 25px; padding: 20px 4px 0; }
+.approval-card__icon { display: grid; place-items: center; width: 103px; height: 97px; flex: 0 0 auto; border-radius: 26px; background: #fde5ca; color: #252a26; }
+.approval-card__copy { min-width: 0; }
+.approval-card__copy h3 { margin: 0 0 1px; font-size: 17px; font-weight: 700; }
+.approval-card__copy strong { font-family: Manrope, sans-serif; font-size: 25px; font-weight: 800; letter-spacing: -.06em; }
+.approval-card__copy p { margin: 3px 0 13px; font-size: 14px; line-height: 1.4; }
+.approval-card__copy small { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.approval-card__actions { display: grid; gap: 10px; min-width: 150px; margin-left: auto; }
+.approval-card__actions button { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 45px; border-radius: 15px; font-weight: 700; }
+.approval-card__approve { border: 1px solid #222; background: #222; color: #fff; }
+.approval-card__approve:hover { background: #41423e; }
+.approval-card__reject { border: 1px solid #222; background: transparent; color: #222; }
+.approval-card__reject:hover { background: #eeeae5; }
+.approval-card__empty { margin: 22px 4px 4px; color: #58645d; line-height: 1.5; }
+@media (max-width: 700px) { .approval-card__body { align-items: flex-start; flex-wrap: wrap; } .approval-card__actions { display: flex; width: 100%; margin-left: 0; } .approval-card__actions button { flex: 1; } }
+@media (max-width: 600px) { .approval-card { padding: 18px; } .approval-card__heading { gap: 9px; } .approval-card__heading .section-heading { font-size: 17px; } .approval-card__heading .text-link { font-size: 0; gap: 0; } .approval-card__heading .text-link svg { width: 20px; } .approval-card__body { gap: 13px; padding: 18px 0 0; } .approval-card__icon { width: 64px; height: 64px; border-radius: 18px; } .approval-card__icon svg { width: 31px; } .approval-card__copy { flex: 1; } .approval-card__copy h3 { font-size: 14px; } .approval-card__copy strong { font-size: 21px; } .approval-card__copy p { font-size: 13px; } .approval-card__copy small { font-size: 12px; } }

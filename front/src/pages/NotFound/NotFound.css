@@ -1,0 +1,6 @@
+.not-found { max-width: 650px; padding: 48px; }
+.not-found > span { color: #527962; font-family: Manrope, sans-serif; font-size: 20px; font-weight: 800; }
+.not-found h2 { margin-top: 12px; }
+.not-found a { display: inline-flex; align-items: center; gap: 8px; margin-top: 26px; font-weight: 800; text-decoration: none; }
+.not-found a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 600px) { .not-found { padding: 28px; } }

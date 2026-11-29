@@ -1,0 +1,10 @@
+.classify { display: grid; gap: 28px; }
+.classify__notice { margin: 0; padding: 16px 20px; color: #315443; }
+.classify__list { display: grid; gap: 16px; margin-top: 14px; }
+.classify-card { display: grid; gap: 14px; padding: 22px 24px; }
+.classify-card h4 { margin: 0; font-family: Manrope, sans-serif; font-size: 22px; letter-spacing: -.04em; }
+.classify-card p, .classify-card li { margin: 6px 0 0; color: #5f615e; }
+.classify-card ul { margin: 0; padding-left: 18px; }
+.classify-card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.classify-card__actions button { border: 0; border-radius: 999px; padding: 10px 16px; background: #315443; color: #fff; font-weight: 600; }
+.classify-card__actions button:disabled { opacity: .6; }

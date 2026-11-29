@@ -1,0 +1,21 @@
+.agent-list { padding: 24px 25px 10px; }
+.agent-list__heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 18px; border-bottom: 1px solid #e8e5e0; }
+.agent-list__heading .section-heading { font-size: 22px; }
+.agent-list__row { min-height: 84px; display: flex; align-items: center; gap: 18px; border-bottom: 1px solid #e8e5e0; }
+.agent-list__row:last-child { border-bottom: 0; }
+.agent-list__icon { display: grid; place-items: center; width: 62px; height: 62px; flex: 0 0 auto; border-radius: 20px; color: #223a30; }
+.agent-list__icon--sage { background: #dce8df; }
+.agent-list__icon--peach { background: #fde6cb; color: #5b371a; }
+.agent-list__icon--green { background: #dce8d7; }
+.agent-list__icon--blue { background: #dce5e8; color: #24383e; }
+.agent-list__copy { display: grid; gap: 3px; min-width: 0; }
+.agent-list__copy strong { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.agent-list__copy small { overflow: hidden; color: #5f605d; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.agent-list__status { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 5px 9px; border-radius: 20px; background: #e3efdf; color: #21392d; font-size: 12px; white-space: nowrap; }
+.agent-list__status i { width: 8px; height: 8px; border-radius: 50%; background: #168047; }
+.agent-list__status--pending { background: #f9e5d1; color: #6b3f20; }
+.agent-list__status--pending i { background: #cc731f; }
+.agent-list--full { max-width: 820px; padding-bottom: 13px; }
+.agent-list--full .agent-list__row { min-height: 92px; }
+@media (max-width: 600px) { .agent-list { padding: 20px 18px 7px; } .agent-list__heading .section-heading { font-size: 20px; } .agent-list__row { min-height: 79px; gap: 11px; } .agent-list__icon { width: 50px; height: 50px; border-radius: 16px; } .agent-list__icon svg { width: 27px; } .agent-list__copy strong { font-size: 14px; } .agent-list__copy small { max-width: 150px; font-size: 12px; } .agent-list__status { font-size: 11px; padding: 4px 7px; } }
+@media (max-width: 390px) { .agent-list__copy small { max-width: 120px; } .agent-list__status { font-size: 0; gap: 0; padding: 8px; } .agent-list__status i { width: 7px; height: 7px; } }

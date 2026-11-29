@@ -1,0 +1,25 @@
+.settings-page { max-width: 830px; }
+.settings-page__card { padding-top: 8px; padding-bottom: 8px; }
+.settings-page__row { display: flex; align-items: center; gap: 17px; min-height: 88px; border-bottom: 1px solid #e8e5e0; }
+.settings-page__row:last-child { border-bottom: 0; }
+.settings-page__icon { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 auto; border-radius: 15px; background: #e8eee8; color: #356149; }
+.settings-page__row div { display: grid; gap: 3px; }
+.settings-page__row strong { font-size: 16px; }
+.settings-page__row small { color: #777a74; font-size: 13px; }
+.settings-page__avatar { width: 52px; height: 52px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
+.settings-page__photo-form { display: grid; gap: 10px; padding: 22px 0; border-bottom: 1px solid #e8e5e0; }
+.settings-page__photo-form label { color: #203b2b; font-size: 14px; font-weight: 700; }
+.settings-page__photo-controls { display: flex; gap: 10px; }
+.settings-page__photo-controls input { min-width: 0; flex: 1; min-height: 44px; padding: 0 14px; border: 1px solid #d8ded6; border-radius: 12px; background: #fffdfa; color: #17291d; font: inherit; }
+.settings-page__photo-controls input:focus { outline: 2px solid #86a991; outline-offset: 1px; }
+.settings-page__photo-controls button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #204b35; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.settings-page__photo-controls button:hover:not(:disabled) { background: #2d6246; }
+.settings-page__photo-controls button:disabled { opacity: .65; cursor: wait; }
+.settings-page__photo-form > small { color: #777a74; font-size: 12px; }
+.settings-page__message { margin: 0; color: #24543b; font-size: 13px; }
+.settings-page__message--error { color: #aa3b34; }
+.settings-page__switch { width: 46px; height: 27px; flex: 0 0 auto; margin-left: auto; padding: 3px; border: 0; border-radius: 20px; background: #c5c8c0; transition: background .2s; }
+.settings-page__switch span { display: block; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.settings-page__switch--on { background: #5c8a69; }
+.settings-page__switch--on span { transform: translateX(19px); }
+@media (max-width: 600px) { .settings-page__row { gap: 11px; } .settings-page__row small { font-size: 12px; } .settings-page__photo-controls { flex-direction: column; } .settings-page__photo-controls button { width: 100%; } }

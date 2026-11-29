@@ -1,0 +1,63 @@
+.activity-screen__layout { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(335px, .95fr); gap: 22px; align-items: start; }
+.activity-screen__feed { overflow: hidden; padding: 0; background: #ffffffa0; }
+.activity-screen__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 82px; padding: 16px 20px; border-bottom: 1px solid #ebe8e2; }
+.activity-screen__filters { display: flex; gap: 9px; overflow-x: auto; }
+.activity-screen__filters button { min-width: 92px; min-height: 43px; padding: 0 16px; border: 0; border-radius: 18px; background: #f0efec; white-space: nowrap; }
+.activity-screen__filters .activity-screen__filter--active { background: #254b39; color: #fff; }
+.activity-screen__toolbar label { position: relative; display: flex; align-items: center; flex: 0 0 auto; }
+.activity-screen__toolbar select { appearance: none; min-width: 136px; min-height: 44px; padding: 0 32px 0 13px; border: 1px solid #e9e6e0; border-radius: 16px; background: #fffdfbc9; cursor: pointer; }
+.activity-screen__toolbar label svg { position: absolute; right: 9px; pointer-events: none; }
+.activity-screen__entries { position: relative; padding: 0 20px 0 25px; }
+.activity-screen__entries::before { content: ''; position: absolute; top: 50px; bottom: 50px; left: 29px; width: 1px; background: #d5d9d3; }
+.activity-entry { position: relative; display: flex; align-items: center; gap: 17px; min-height: 122px; padding: 13px 0 13px 27px; border-bottom: 1px solid #ebe8e2; }
+.activity-entry:last-child { border-bottom: 0; }
+.activity-entry__dot { position: absolute; z-index: 1; left: -2px; top: 47%; width: 11px; height: 11px; border-radius: 50%; background: #158857; }
+.activity-entry__dot--pending { background: #e99414; }
+.activity-entry > .finance-icon { width: 67px; height: 67px; border-radius: 18px; }
+.activity-entry > .finance-icon svg { width: 35px; height: 35px; }
+.activity-entry__copy { display: grid; min-width: 0; flex: 1; }
+.activity-entry__copy strong { font-family: Manrope, sans-serif; font-size: 17px; letter-spacing: -.035em; }
+.activity-entry__copy span { font-size: 15px; }
+.activity-entry__copy p { max-width: 230px; margin: 2px 0 0; color: #69706a; font-size: 13px; line-height: 1.32; }
+.activity-entry__amount { display: grid; gap: 8px; min-width: 140px; }
+.activity-entry__amount strong { font-size: 17px; white-space: nowrap; }
+.activity-entry__amount time { color: #68716a; font-size: 13px; }
+.activity-entry > .status-badge { min-width: 104px; justify-content: center; font-size: 12px; }
+.activity-entry > button { display: grid; place-items: center; width: 25px; height: 35px; flex: 0 0 auto; border: 0; background: transparent; }
+.activity-entry > button:hover { color: #32724e; }
+.activity-screen__side { display: grid; gap: 15px; margin-top: -14px; }
+.activity-summary { padding: 20px 18px 14px; background: #ffffffab; }
+.activity-summary__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.activity-summary__head .section-heading { font-size: 22px; }
+.activity-summary__head > span { display: flex; align-items: center; gap: 7px; padding: 10px 12px; border: 1px solid #ece9e4; border-radius: 16px; font-size: 12px; white-space: nowrap; }
+.activity-summary__chart { display: flex; height: 225px; margin-top: 20px; }
+.activity-summary__axis { display: flex; flex-direction: column; justify-content: space-between; width: 35px; padding-bottom: 28px; color: #8b948d; font-size: 12px; }
+.activity-summary__graph { position: relative; flex: 1; min-width: 0; height: 200px; background: repeating-linear-gradient(to bottom, #dfe4de 0 1px, transparent 1px 40px); }
+.activity-summary__graph svg { position: absolute; inset: 0 0 28px; width: 100%; height: 170px; }
+.activity-summary__value { position: absolute; z-index: 1; top: -11px; right: 0; padding: 8px 11px; border-radius: 18px; background: #e7eee5; font-size: 14px; font-weight: 700; }
+.activity-summary__dates { position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-between; color: #8b948d; font-size: 11px; }
+.activity-summary__rows > div { display: flex; align-items: center; gap: 12px; min-height: 67px; padding: 7px; border-top: 1px solid #ebe8e2; border-radius: 16px; background: #ffffff55; }
+.activity-summary__rows > div > span:nth-child(2) { flex: 1; font-size: 14px; }
+.activity-summary__rows strong { display: grid; gap: 3px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.activity-summary__rows small { color: #16834e; font-size: 12px; font-weight: 600; }
+.activity-summary__rows .activity-summary__increase { color: #aa3c33; }
+.activity-summary__rows > div > svg { flex: 0 0 auto; }
+.activity-screen__cta { display: flex; align-items: center; gap: 13px; min-height: 105px; padding: 16px; background: linear-gradient(105deg, #e6efe6, #f3f6f0); text-decoration: none; }
+.activity-screen__cta > span:nth-child(2) { display: grid; gap: 4px; flex: 1; }
+.activity-screen__cta strong { font-size: 17px; }
+.activity-screen__cta small { color: #58645b; font-size: 14px; }
+.activity-screen__cta > svg { display: grid; place-items: center; width: 35px; height: 35px; padding: 7px; border-radius: 50%; background: #fff; }
+.activity-screen__quote { margin: 1px 0 0; color: #787e78; font-style: italic; text-align: center; }
+.activity-detail__backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 16px; background: #14171580; backdrop-filter: blur(5px); }
+.activity-detail { position: relative; width: min(100%, 450px); padding: 28px; background: #f8f7f3; }
+.activity-detail > button { position: absolute; top: 17px; right: 17px; display: grid; place-items: center; width: 35px; height: 35px; border: 0; border-radius: 10px; background: #e8e7e1; }
+.activity-detail h2 { margin: 16px 0 6px; font-family: Manrope, sans-serif; font-size: 26px; }
+.activity-detail p { color: #5f6961; line-height: 1.5; }
+.activity-detail dl { margin: 16px 0 0; }
+.activity-detail dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #e5e5dd; }
+.activity-detail dt { color: #626c64; }
+.activity-detail dd { margin: 0; font-weight: 700; text-align: right; }
+@media (max-width: 1350px) { .activity-screen__layout { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); } .activity-entry { gap: 9px; } .activity-entry > .finance-icon { width: 53px; height: 53px; } .activity-entry > .finance-icon svg { width: 28px; height: 28px; } .activity-entry__copy strong, .activity-entry__amount strong { font-size: 14px; } .activity-entry__copy span { font-size: 13px; } .activity-entry__copy p { font-size: 12px; } .activity-entry__amount { min-width: 112px; } .activity-entry > .status-badge { min-width: 85px; font-size: 10px; } }
+@media (max-width: 1050px) { .activity-screen__layout { grid-template-columns: 1fr; } .activity-screen__side { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; } .activity-screen__quote { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .activity-screen__side { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .activity-screen__toolbar { align-items: flex-start; flex-wrap: wrap; padding: 14px; } .activity-screen__filters { width: 100%; } .activity-screen__filters button { min-width: 72px; min-height: 38px; padding: 0 11px; font-size: 12px; } .activity-screen__toolbar label { margin-left: auto; } .activity-screen__entries { padding: 0 13px 0 18px; } .activity-screen__entries::before { left: 19px; } .activity-entry { flex-wrap: wrap; gap: 7px; min-height: 140px; padding-left: 20px; } .activity-entry__dot { left: -4px; } .activity-entry > .finance-icon { width: 45px; height: 45px; } .activity-entry > .finance-icon svg { width: 24px; height: 24px; } .activity-entry__copy { flex: 1 1 calc(100% - 70px); } .activity-entry__copy p { max-width: none; } .activity-entry__amount { margin-left: 52px; min-width: 0; } .activity-entry > .status-badge { margin-left: auto; } .activity-entry > button { width: 17px; } .activity-summary__head .section-heading { font-size: 19px; } .activity-summary__head > span { font-size: 10px; } }

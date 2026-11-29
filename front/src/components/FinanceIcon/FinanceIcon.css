@@ -1,0 +1,13 @@
+.finance-icon { display: inline-grid; place-items: center; flex: 0 0 auto; width: 80px; height: 80px; border-radius: 22px; color: #223c31; background: #dce8dd; }
+.finance-icon svg { width: 42px; height: 42px; }
+.finance-icon--sm { width: 50px; height: 50px; border-radius: 15px; }
+.finance-icon--sm svg { width: 25px; height: 25px; }
+.finance-icon--xs { width: 40px; height: 40px; border-radius: 12px; }
+.finance-icon--xs svg { width: 21px; height: 21px; }
+.finance-icon--lg { width: 96px; height: 96px; border-radius: 25px; }
+.finance-icon--lg svg { width: 52px; height: 52px; }
+.finance-icon--peach { color: #493019; background: #fae6d3; }
+.finance-icon--blue { color: #1d3640; background: #dfe9ed; }
+.finance-icon--green { color: #183a2e; background: #dce8df; }
+.finance-icon--gray { color: #222c2d; background: #e8eae8; }
+@media (max-width: 600px) { .finance-icon { width: 64px; height: 64px; border-radius: 18px; } .finance-icon svg { width: 34px; height: 34px; } .finance-icon--sm { width: 46px; height: 46px; border-radius: 13px; } .finance-icon--sm svg { width: 24px; height: 24px; } .finance-icon--xs { width: 38px; height: 38px; } .finance-icon--xs svg { width: 20px; height: 20px; } .finance-icon--lg { width: 75px; height: 75px; } .finance-icon--lg svg { width: 42px; height: 42px; } }

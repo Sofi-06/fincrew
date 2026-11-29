@@ -1,0 +1,46 @@
+.dashboard { display: grid; grid-template-columns: minmax(0, 1.78fr) minmax(350px, 1fr); gap: 24px; align-items: start; }
+.dashboard__left, .dashboard__right { display: grid; gap: 28px; min-width: 0; }
+.dashboard__right { gap: 29px; margin-top: -25px; }
+.balance-card { position: relative; display: flex; align-items: stretch; min-height: 255px; padding: 33px 30px 30px; background: linear-gradient(120deg, #f7f6f1d9, #ffffff99); }
+.balance-card__main { position: relative; width: 52%; min-width: 0; }
+.balance-card__label { display: flex; align-items: center; gap: 10px; }
+.balance-card__label h2 { margin: 0; font-family: Manrope, sans-serif; font-size: 23px; font-weight: 800; letter-spacing: -.055em; }
+.balance-card__label button { display: grid; place-items: center; padding: 3px; border: 0; background: transparent; color: #8c908b; }
+.balance-card__amount { position: relative; z-index: 1; display: block; margin-top: 6px; font-family: Manrope, sans-serif; font-size: clamp(41px, 4vw, 61px); font-weight: 800; letter-spacing: -.075em; line-height: 1.2; white-space: nowrap; }
+.balance-card__trend { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #2b7753; font-size: 17px; }
+.balance-card__trend span { color: #292c28; font-weight: 400; }
+.balance-card__chart { position: absolute; left: -30px; right: 0; bottom: -30px; width: calc(100% + 20px); height: 78px; border-bottom-left-radius: 27px; }
+.balance-card__divider { width: 1px; margin: 6px 23px 4px 7px; background: #c4c5be; }
+.balance-card__metrics { z-index: 1; display: grid; flex: 1; min-width: 0; padding-right: 6px; }
+.balance-card__metric { display: flex; align-items: center; gap: 13px; min-height: 80px; }
+.balance-card__metric:first-child { border-bottom: 1px solid #e7e6e1; }
+.balance-card__metric-icon { display: grid; place-items: center; width: 65px; height: 65px; flex: 0 0 auto; border-radius: 50%; background: #ecece8; color: #1d3327; }
+.balance-card__metric span:last-child { display: grid; gap: 4px; }
+.balance-card__metric small { font-size: 14px; }
+.balance-card__metric strong { font-family: Manrope, sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -.05em; white-space: nowrap; }
+.balance-card__wallet { position: absolute; z-index: 2; top: -68px; right: -46px; width: 225px; height: 185px; object-fit: contain; pointer-events: none; filter: drop-shadow(8px 16px 12px #1d2b2140); }
+.quick-actions { display: grid; gap: 14px; }
+.quick-actions__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+.quick-actions__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 17px; min-height: 150px; padding: 19px 9px 12px; border-radius: 22px; color: #171919; text-align: center; text-decoration: none; font-size: 15px; font-weight: 600; transition: transform .18s, box-shadow .18s, background .18s; }
+.quick-actions__item:hover { transform: translateY(-4px); background: #fff; box-shadow: 0 14px 28px #332e261a; }
+.quick-actions__item > span:nth-child(2) { white-space: nowrap; }
+.quick-actions__arrow { display: grid; place-items: center; width: 27px; height: 27px; margin-top: -8px; border-radius: 50%; background: #eae8e4; }
+.action-dialog__backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 18px; background: #14171580; backdrop-filter: blur(5px); }
+.action-dialog { position: relative; width: min(100%, 460px); padding: 32px; background: #f9f7f3; box-shadow: 0 24px 70px #15171944; }
+.action-dialog__close { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 10px; background: #e8e7e1; }
+.action-dialog__eyebrow { color: #4c7860; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.action-dialog h2 { margin: 12px 0 5px; font-family: Manrope, sans-serif; font-size: 29px; letter-spacing: -.055em; }
+.action-dialog p { margin: 0 0 24px; color: #686b67; line-height: 1.5; }
+.action-dialog form, .action-dialog label { display: grid; gap: 9px; }
+.action-dialog form { gap: 17px; }
+.action-dialog label { font-size: 14px; font-weight: 700; }
+.action-dialog input, .action-dialog textarea { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid #d6d8d0; border-radius: 12px; background: #fff; color: #181a19; outline: none; }
+.action-dialog textarea { min-height: 105px; resize: vertical; }
+.action-dialog input:focus, .action-dialog textarea:focus { border-color: #4c7860; box-shadow: 0 0 0 3px #4c786023; }
+.action-dialog form > button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; margin-top: 3px; border: 0; border-radius: 13px; background: #222322; color: #fff; font-weight: 700; }
+.action-dialog__result { padding: 18px; border-radius: 14px; background: #e7eee5; color: #254d34; line-height: 1.5; }
+@media (max-width: 1350px) and (min-width: 1001px) { .dashboard { grid-template-columns: minmax(0, 1.65fr) minmax(325px, 1fr); } .balance-card { padding-left: 23px; padding-right: 21px; } .balance-card__amount { font-size: clamp(38px, 3.8vw, 51px); } .balance-card__divider { margin-right: 15px; } .balance-card__metric-icon { width: 54px; height: 54px; } .balance-card__metric strong { font-size: 17px; } .balance-card__wallet { width: 190px; right: -34px; } .quick-actions__item { font-size: 13px; } }
+@media (max-width: 1000px) { .dashboard { grid-template-columns: 1fr; } .dashboard__right { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; margin-top: 0; } .balance-card__wallet { right: -22px; } }
+@media (max-width: 760px) { .dashboard__right { grid-template-columns: 1fr; } .balance-card__wallet { width: 180px; right: -24px; top: -42px; } .quick-actions__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .quick-actions__item { min-height: 130px; } }
+@media (max-width: 600px) { .dashboard, .dashboard__left, .dashboard__right { gap: 22px; } .balance-card { min-height: 0; flex-wrap: wrap; padding: 24px 20px 17px; } .balance-card__main { width: 100%; min-height: 175px; } .balance-card__label h2 { font-size: 20px; } .balance-card__amount { font-size: clamp(38px, 10vw, 54px); } .balance-card__trend { font-size: 14px; } .balance-card__chart { bottom: 0; left: -20px; width: calc(100% + 30px); height: 55px; } .balance-card__divider { width: 100%; height: 1px; margin: 0 0 9px; } .balance-card__metrics { width: 100%; grid-template-columns: repeat(2, 1fr); gap: 8px; } .balance-card__metric { gap: 7px; min-height: 70px; } .balance-card__metric:first-child { border-bottom: 0; } .balance-card__metric-icon { width: 43px; height: 43px; } .balance-card__metric-icon svg { width: 25px; } .balance-card__metric small { font-size: 11px; } .balance-card__metric strong { font-size: 14px; } .balance-card__wallet { top: -45px; right: -42px; width: 150px; height: 130px; } .quick-actions__item { min-height: 125px; } }
+@media (max-width: 390px) { .balance-card__wallet { width: 120px; right: -35px; top: -34px; } .balance-card__amount { font-size: 37px; } .balance-card__metric strong { font-size: 12px; } .quick-actions__item > span:nth-child(2) { white-space: normal; } }
