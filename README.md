@@ -65,10 +65,3 @@ flutter run   # en el navegador: flutter run -d chrome
 ```
 
 Necesitas una versión reciente de Flutter (Dart ^3.14; si tu Flutter es viejo, corre `flutter upgrade` primero). En el emulador de Android el teléfono llega al agente por `10.0.2.2:3000`; en escritorio y web usa `127.0.0.1:3000`.
-
-## El equipo
-
-- **Sofi**: el diseño y el front web.
-- **Juli**: el agente.
-- **Dani**: el backend.
-- **Manuel**: unió las pantallas con los datos de Belo y armó la app de teléfono.
