@@ -3,7 +3,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+// Al publicar se pasa con --dart-define=API_URL=... ; sin eso usa el agente local.
+const _apiUrl = String.fromEnvironment('API_URL');
+
 String get apiBase {
+  if (_apiUrl.isNotEmpty) return _apiUrl;
   if (kIsWeb) return 'http://127.0.0.1:3000';
   if (defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:3000';
   return 'http://127.0.0.1:3000';
