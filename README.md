@@ -13,7 +13,7 @@ Cómo entrar (3 pasos):
 2. Abre el front e inicia sesión con la cuenta demo: `demo@fincrew.app` / `Demo1234` (o crea una cuenta con cualquier correo en "Crear cuenta").
 3. Recorre Inicio, Presupuesto, Aprobaciones y el chat; aprueba o rechaza una propuesta del agente.
 
-Aviso: los datos de la demo son simulados y las cuentas viven en memoria (se borran al dormir o reiniciar el servicio). La cuenta demo es inventada. Nada mueve dinero real: el agente solo crea propuestas y la conexión con Belo (MCP) es de solo lectura. No hay credenciales ni claves en el repo.
+Aviso: los datos financieros de la demo son simulados y compartidos entre las cuentas. Los usuarios y las sesiones se guardan en SQLite (`DB_PATH`); su persistencia depende de que el servidor conserve ese archivo. La cuenta demo es inventada. Nada mueve dinero real: el agente solo crea propuestas y la conexión con Belo (MCP) es de solo lectura. No hay credenciales privadas en el repo.
 
 ## Qué lo hace distinto (banca agéntica con control humano)
 - Auditoría con el porqué: `GET /api/front/audit`. Cada propuesta guarda la regla que la activó, los datos que vio y quién decidió. Al aprobar o rechazar queda la decisión de la persona. `moneyMoved` cuenta cuántas propuestas llegaron a ejecutarse.
@@ -24,8 +24,11 @@ Aviso: los datos de la demo son simulados y las cuentas viven en memoria (se bor
     npm install
     npm run dev          # :3000, Belo simulado
     npm run smoke        # prueba de punta a punta en memoria
+    npm run auth:smoke   # registro, login y recuperación con SMTP de prueba
 
 Variables: PORT, DB_PATH, CORS_ORIGIN, BELO_MODE=mock|mcp, BELO_MCP_URL, BELO_MCP_TOKEN (solo modo mcp; nunca en el repo).
+
+El registro y las sesiones funcionan sin correo. Para habilitar "Olvidé mi contraseña", configura `FRONTEND_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM` como indica `.env.example`. Sin SMTP, esa ruta responde 503.
 
 ## API (ver API.md para request/response)
 - GET /home: saldos, alcancías, gasto vs presupuesto, aprobaciones pendientes, actividad reciente

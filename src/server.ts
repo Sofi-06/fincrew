@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import { z } from "zod";
 import { db, seed } from "./db.js";
@@ -21,7 +22,7 @@ app.options("/{*any}", (_, res) => res.sendStatus(204));
 
 const wrap = (fn: express.RequestHandler): express.RequestHandler => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-app.use("/api/front", authRouter());
+app.use("/api/front/auth", authRouter);
 app.use("/api/front", frontRouter(belo));
 app.get("/health", (_, res) => res.json({ ok: true, belo: belo.mode }));
 
@@ -57,7 +58,7 @@ app.put("/api/budget/rules", requireAuth, (req, res) => {
   res.json({ ok: true });
 });
 app.delete("/api/budget/rules/:category", requireAuth, (req, res) => {
-  db.prepare("DELETE FROM budget_rules WHERE category=?").run(req.params.category.toLowerCase());
+  db.prepare("DELETE FROM budget_rules WHERE category=?").run(String(req.params.category).toLowerCase());
   res.json({ ok: true });
 });
 app.put("/api/budget/savings-goal", requireAuth, (req, res) => {

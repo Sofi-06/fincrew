@@ -1,64 +1,194 @@
-import { Router } from "express";
-import crypto from "node:crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { Router, type Request, type RequestHandler } from "express";
 import { z } from "zod";
+import { db } from "./db.js";
+import { mailIsConfigured, sendPasswordResetEmail } from "./mail.js";
 
-// Acceso de la demo: cuentas en memoria (se borran al dormir o reiniciar). No hay datos reales ni correos.
-// La cuenta demo es inventada y pública a propósito, para que cualquier juez pueda entrar.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+  );
+  CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE,
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+  );
+`);
+if (!(db.pragma("table_info(users)") as { name: string }[]).some((column) => column.name === "avatar_url")) {
+  db.exec("ALTER TABLE users ADD COLUMN avatar_url TEXT");
+}
+
+// La cuenta pública de la demo sigue disponible para la web y las pruebas actuales.
 export const DEMO_EMAIL = "demo@fincrew.app";
 export const DEMO_PASSWORD = "Demo1234";
 
-type User = { id: number; name: string; email: string; avatarUrl: string | null; hash: string; salt: string };
-const hash = (pw: string, salt: string) => crypto.scryptSync(pw, salt, 32).toString("hex");
+type User = { id: number; name: string; email: string; avatarUrl: string | null };
+type StoredUser = User & { password_hash: string };
+const credentials = z.object({
+  email: z.email().max(254).transform((value) => value.trim().toLowerCase()),
+  password: z.string().min(6).max(200),
+  remember: z.boolean().optional(),
+});
+const loginCredentials = credentials.extend({ password: z.string().min(1).max(200) });
+const registration = credentials.extend({ name: z.string().trim().min(1).max(80) });
+const resetRequest = z.object({ email: z.email().max(254).transform((value) => value.trim().toLowerCase()) });
+const resetPassword = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/i), password: z.string().min(6).max(200) });
+const profileUpdate = z.object({
+  avatarUrl: z.union([z.url().max(2048).refine((value) => /^https?:\/\//i.test(value)), z.null()]),
+});
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+const resetMessage = "Si existe una cuenta con ese correo, te enviaremos un enlace para recuperar tu contraseña.";
+const publicUser = (user: StoredUser): User => ({ id: user.id, name: user.name, email: user.email, avatarUrl: user.avatarUrl });
 
-const users = new Map<string, User>();
-const tokens = new Map<string, string>();
-let nextId = 1;
-const add = (name: string, email: string, pw: string) => {
-  const salt = crypto.randomBytes(8).toString("hex");
-  const u: User = { id: nextId++, name, email: email.toLowerCase(), avatarUrl: null, salt, hash: hash(pw, salt) };
-  users.set(u.email, u); return u;
-};
-add("Demo Fincrew", DEMO_EMAIL, DEMO_PASSWORD);
-const pub = (u: User) => ({ id: u.id, name: u.name, email: u.email, avatarUrl: u.avatarUrl });
-const session = (u: User) => { const token = crypto.randomBytes(24).toString("hex"); tokens.set(token, u.email); return { token, user: pub(u) }; };
-
-export function currentUser(req: { headers: { authorization?: string } }): User | null {
-  const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
-  const e = m && tokens.get(m[1]);
-  return (e && users.get(e)) || null;
+function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
 }
 
-export function requireAuth(req: any, res: any, next: any) {
-  if (!currentUser(req)) return res.status(401).json({ error: "Sesión no válida." });
+if (!db.prepare("SELECT id FROM users WHERE email = ?").get(DEMO_EMAIL)) {
+  db.prepare("INSERT INTO users (name,email,password_hash,created_at) VALUES (?,?,?,?)")
+    .run("Demo Fincrew", DEMO_EMAIL, hashPassword(DEMO_PASSWORD), new Date().toISOString());
+}
+
+function passwordMatches(password: string, stored: string) {
+  const [salt, hex] = stored.split(":");
+  if (!salt || !hex) return false;
+  const expected = Buffer.from(hex, "hex");
+  const actual = scryptSync(password, salt, expected.length);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+function createSession(user: User, remember = false) {
+  const token = randomBytes(32).toString("hex");
+  const duration = remember ? 30 * 24 * 60 * 60 * 1000 : 12 * 60 * 60 * 1000;
+  db.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)")
+    .run(hashToken(token), user.id, Date.now() + duration);
+  return { token, user };
+}
+
+export function currentUser(req: Request): User | null {
+  const token = req.header("authorization")?.match(/^Bearer ([a-f0-9]{64})$/i)?.[1];
+  if (!token) return null;
+  return (db.prepare(`SELECT users.id, users.name, users.email, users.avatar_url AS avatarUrl FROM sessions
+    JOIN users ON users.id = sessions.user_id
+    WHERE sessions.token_hash = ? AND sessions.expires_at > ?`)
+    .get(hashToken(token), Date.now()) as User | undefined) ?? null;
+}
+
+export const requireAuth: RequestHandler = (req, res, next) => {
+  const user = currentUser(req);
+  if (!user) { res.status(401).json({ error: "Tu sesión terminó. Inicia sesión de nuevo." }); return; }
+  res.locals.authUser = user;
   next();
-}
+};
 
-export function authRouter() {
-  const r = Router();
+export const authRouter = Router();
 
-  r.post("/auth/register", (req, res) => {
-    const p = z.object({ name: z.string().trim().min(1).max(80), email: z.string().trim().email(), password: z.string().min(6).max(100) }).safeParse(req.body);
-    if (!p.success) return res.status(400).json({ error: "Revisa tu nombre, correo y una contraseña de mínimo 6 caracteres." });
-    if (users.has(p.data.email.toLowerCase())) return res.status(409).json({ error: "Ese correo ya tiene una cuenta. Inicia sesión." });
-    res.status(201).json(session(add(p.data.name, p.data.email, p.data.password)));
-  });
-  r.post("/auth/login", (req, res) => {
-    const email = String(req.body?.email || "").trim().toLowerCase(), pw = String(req.body?.password || "");
-    const u = users.get(email);
-    if (!u || hash(pw, u.salt) !== u.hash) return res.status(401).json({ error: "Correo o contraseña incorrectos." });
-    res.json(session(u));
-  });
-  r.get("/auth/me", (req, res) => { const u = currentUser(req); return u ? res.json({ user: pub(u) }) : res.status(401).json({ error: "Sesión no válida." }); });
-  r.post("/auth/logout", (req, res) => { const m = /^Bearer (.+)$/.exec(req.headers.authorization || ""); if (m) tokens.delete(m[1]); res.json({ ok: true }); });
-  r.patch("/auth/profile", (req, res) => {
-    const u = currentUser(req); if (!u) return res.status(401).json({ error: "Sesión no válida." });
-    const a = req.body?.avatarUrl;
-    if (a !== null && (typeof a !== "string" || a.length > 400000)) return res.status(400).json({ error: "Imagen no válida." });
-    u.avatarUrl = a; res.json({ user: pub(u) });
-  });
-  // Demo: no se envían correos.
-  r.post("/auth/forgot-password", (_, res) => res.json({ ok: true }));
-  r.get("/auth/reset-password/validate", (_, res) => res.status(400).json({ error: "En la demo no se envían correos de recuperación." }));
-  r.post("/auth/reset-password", (_, res) => res.status(400).json({ error: "En la demo no se envían correos de recuperación." }));
-  return r;
-}
+authRouter.post("/register", (req, res) => {
+  const parsed = registration.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "Revisa tu nombre, correo y contraseña (mínimo 6 caracteres)." }); return; }
+  const { name, email, password, remember } = parsed.data;
+  if (db.prepare("SELECT id FROM users WHERE email = ?").get(email)) {
+    res.status(409).json({ error: "Este correo ya tiene una cuenta." }); return;
+  }
+  try {
+    const result = db.prepare("INSERT INTO users (name,email,password_hash,created_at) VALUES (?,?,?,?)")
+      .run(name, email, hashPassword(password), new Date().toISOString());
+    res.status(201).json(createSession({ id: Number(result.lastInsertRowid), name, email, avatarUrl: null }, remember));
+  } catch (error) {
+    if ((error as { code?: string }).code?.startsWith("SQLITE_CONSTRAINT")) {
+      res.status(409).json({ error: "Este correo ya tiene una cuenta." }); return;
+    }
+    throw error;
+  }
+});
+
+authRouter.post("/login", (req, res) => {
+  const parsed = loginCredentials.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "Escribe un correo y una contraseña válidos." }); return; }
+  const { email, password, remember } = parsed.data;
+  const user = db.prepare("SELECT id,name,email,password_hash,avatar_url AS avatarUrl FROM users WHERE email = ?").get(email) as StoredUser | undefined;
+  if (!user || !passwordMatches(password, user.password_hash)) {
+    res.status(401).json({ error: "Correo o contraseña incorrectos." }); return;
+  }
+  res.json(createSession(publicUser(user), remember));
+});
+
+authRouter.post("/forgot-password", async (req, res) => {
+  const parsed = resetRequest.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "Escribe un correo electrónico válido." }); return; }
+  if (!mailIsConfigured()) { res.status(503).json({ error: "El envío de correo aún no está configurado. Intenta más tarde." }); return; }
+
+  const user = db.prepare("SELECT id,name,email FROM users WHERE email = ?").get(parsed.data.email) as User | undefined;
+  if (!user) { res.json({ message: resetMessage }); return; }
+
+  const now = Date.now();
+  const previous = db.prepare("SELECT created_at FROM password_reset_tokens WHERE user_id = ?").get(user.id) as { created_at: number } | undefined;
+  if (previous && now - previous.created_at < 60_000) { res.json({ message: resetMessage }); return; }
+
+  const token = randomBytes(32).toString("hex");
+  const tokenHash = hashToken(token);
+  db.prepare("DELETE FROM password_reset_tokens WHERE user_id = ? OR expires_at <= ?").run(user.id, now);
+  db.prepare("INSERT INTO password_reset_tokens (token_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)")
+    .run(tokenHash, user.id, now + 30 * 60_000, now);
+
+  try {
+    await sendPasswordResetEmail(user.email, user.name, token);
+    res.json({ message: resetMessage });
+  } catch (error) {
+    db.prepare("DELETE FROM password_reset_tokens WHERE token_hash = ?").run(tokenHash);
+    console.error("No se pudo enviar el correo de recuperación:", error);
+    res.status(503).json({ error: "No pudimos enviar el correo. Intenta de nuevo en unos minutos." });
+  }
+});
+
+authRouter.get("/reset-password/validate", (req, res) => {
+  const token = typeof req.query.token === "string" ? req.query.token : "";
+  if (!/^[a-f0-9]{64}$/i.test(token)) { res.json({ valid: false }); return; }
+  const match = db.prepare("SELECT 1 FROM password_reset_tokens WHERE token_hash = ? AND expires_at > ?")
+    .get(hashToken(token), Date.now());
+  res.json({ valid: Boolean(match) });
+});
+
+authRouter.post("/reset-password", (req, res) => {
+  const parsed = resetPassword.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "Revisa el enlace y la contraseña (mínimo 6 caracteres)." }); return; }
+  const { token, password } = parsed.data;
+  const updated = db.transaction(() => {
+    const reset = db.prepare("SELECT user_id FROM password_reset_tokens WHERE token_hash = ? AND expires_at > ?")
+      .get(hashToken(token), Date.now()) as { user_id: number } | undefined;
+    if (!reset) return false;
+    db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), reset.user_id);
+    db.prepare("DELETE FROM password_reset_tokens WHERE user_id = ?").run(reset.user_id);
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").run(reset.user_id);
+    return true;
+  })();
+  if (!updated) { res.status(400).json({ error: "Este enlace venció o ya se usó. Solicita uno nuevo." }); return; }
+  res.json({ message: "Contraseña actualizada. Ya puedes iniciar sesión." });
+});
+
+authRouter.get("/me", requireAuth, (_req, res) => res.json({ user: res.locals.authUser }));
+authRouter.patch("/profile", requireAuth, (req, res) => {
+  const parsed = profileUpdate.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "Escribe una URL http o https válida para la foto." }); return; }
+  const user = res.locals.authUser as User;
+  db.prepare("UPDATE users SET avatar_url = ? WHERE id = ?").run(parsed.data.avatarUrl, user.id);
+  res.json({ user: { ...user, avatarUrl: parsed.data.avatarUrl } });
+});
+authRouter.post("/logout", requireAuth, (req, res) => {
+  const token = req.header("authorization")!.slice(7);
+  db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
+  res.json({ ok: true });
+});

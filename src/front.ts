@@ -131,7 +131,7 @@ export function frontRouter(belo: Belo) {
   }));
   r.put("/budget/categories/:name", requireAuth, (req, res) => {
     const { limit } = z.object({ limit: z.number().int().positive() }).parse(req.body);
-    const category = decodeURIComponent(req.params.name).toLowerCase();
+    const category = decodeURIComponent(String(req.params.name)).toLowerCase();
     const info = db.prepare("UPDATE budget_rules SET monthly_limit=? WHERE category=?").run(limit, category);
     if (!info.changes) return nf(res);
     res.json({ name: titleCase(category), limit });

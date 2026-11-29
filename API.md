@@ -4,6 +4,18 @@ Base: `http://localhost:3000` (variable PORT). Todas las rutas de datos van bajo
 Errores: HTTP 4xx/5xx con `{ "error": "mensaje" }`; en validación (400) `error` es la lista de problemas.
 `GET /health` -> `{ "ok": true, "belo": "mock" | "mcp" }`
 
+## Acceso
+Base: `/api/front/auth`.
+
+- `POST /register` `{ "name": "Ana", "email": "ana@example.com", "password": "clave123", "remember": false }` → `201` con `{ "token": "...", "user": { "id": 1, "name": "Ana", "email": "ana@example.com", "avatarUrl": null } }`.
+- `POST /login` `{ "email": "ana@example.com", "password": "clave123", "remember": false }` → la misma sesión; credenciales incorrectas devuelven `401`.
+- `GET /me`, `PATCH /profile` y `POST /logout` usan `Authorization: Bearer <token>`.
+- `POST /forgot-password` `{ "email": "ana@example.com" }` envía un enlace si SMTP está configurado; sin SMTP devuelve `503`.
+- `GET /reset-password/validate?token=...` → `{ "valid": true | false }`.
+- `POST /reset-password` `{ "token": "...", "password": "nuevaClave123" }` cambia la contraseña e invalida las sesiones anteriores.
+
+Las cuentas y sesiones viven en SQLite (`DB_PATH`). Los datos financieros de la demo son compartidos entre las cuentas.
+
 ## Pantalla Inicio
 `GET /api/home`
 ```json
