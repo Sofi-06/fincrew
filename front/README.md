@@ -1,6 +1,6 @@
 # Fincrew
 
-Esta es la aplicación que se abre en el navegador. El diseño es el de Sofía. Las cifras ya no están escritas a mano en la pantalla: salen del agente de Daniela, que corre al lado, en el puerto 3000.
+Esta es la aplicación que se abre en el navegador. Las cifras ya no están escritas a mano en la pantalla: salen del agente que corre al lado, en el puerto 3000.
 
 La persona pone los topes. El agente mira el gasto y, si una categoría se acerca al límite, propone apartar plata. Nada se mueve hasta que alguien pulsa Aprobar.
 
