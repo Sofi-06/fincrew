@@ -12,7 +12,7 @@ export const app = express();
 app.use(express.json());
 app.use((_, res, next) => {
   res.setHeader("access-control-allow-origin", process.env.CORS_ORIGIN ?? "*");
-  res.setHeader("access-control-allow-headers", "content-type");
+  res.setHeader("access-control-allow-headers", "content-type, authorization");
   res.setHeader("access-control-allow-methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
   next();
 });
