@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, seed } from "./db.js";
 import { makeBelo } from "./belo.js";
 import { frontRouter } from "./front.js";
+import { authRouter } from "./auth.js";
 import { runSavingsAgent, approveProposal, rejectProposal, chat, spendByCategory } from "./agent.js";
 
 seed();
@@ -19,6 +20,7 @@ app.options("/{*any}", (_, res) => res.sendStatus(204));
 
 const wrap = (fn: express.RequestHandler): express.RequestHandler => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
+app.use("/api/front", authRouter());
 app.use("/api/front", frontRouter(belo));
 app.get("/health", (_, res) => res.json({ ok: true, belo: belo.mode }));
 
