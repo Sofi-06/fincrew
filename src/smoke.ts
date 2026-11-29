@@ -43,4 +43,13 @@ const why = (await j("POST", "/api/front/chat", { text: "por qué me propusiste 
   const reg = await j("POST", "/api/front/auth/register", { name: "Juez", email: "juez@test.co", password: "secreto1" });
   ok(!!reg.token, "auth: registro");
 }
+{
+  const au = await j("GET", "/api/front/audit");
+  ok(au.summary.proposals === 3 && au.summary.moneyMoved === 0 && au.entries[0].dataSeen.length > 0, "audit: 3 propuestas con datos vistos");
+  const lim = await j("GET", "/api/front/limits");
+  ok(lim.humanApproval === true && lim.cannot.length > 0 && lim.belo.canMoveMoney === false, "limits: no mueve dinero");
+  await j("POST", "/api/front/approvals/shopping/reject");
+  const au2 = await j("GET", "/api/front/audit");
+  ok(au2.entries[0].event === "rechazada" && au2.entries[0].by === "usuario" && au2.summary.rejected === 1, "audit: registra decisión humana");
+}
 srv.close();
