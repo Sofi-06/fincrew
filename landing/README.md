@@ -1,25 +1,25 @@
 # Landing de Fincrew
 
-Sitio estático para Cloudflare Pages. No tiene build ni dependencias.
+Sitio estático para Cloudflare Workers (archivos estáticos). No tiene build ni dependencias.
+
+Todos los comandos se corren dentro de `landing/`.
 
 ## Ver en local
 
-    npx wrangler pages dev
+    npx wrangler dev
 
 ## Desplegar desde la terminal
 
     npx wrangler login
-    npx wrangler pages deploy
-
-Los dos comandos se corren dentro de `landing/`.
+    npx wrangler deploy
 
 ## Desplegar conectando GitHub
 
-En Cloudflare: Workers & Pages, crear un proyecto de Pages y elegir el repo.
+En Cloudflare: Workers & Pages, crear un Worker desde el repo.
 
 - Root directory: `landing`
 - Build command: vacío
-- Build output directory: `public`
+- Deploy command: `npx wrangler deploy`
 
 ## Pendiente antes de publicar
 
