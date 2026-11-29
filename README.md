@@ -14,6 +14,11 @@ Cómo entrar (3 pasos):
 
 Aviso: los datos de la demo son simulados y las cuentas viven en memoria (se borran al dormir o reiniciar el servicio). La cuenta demo es inventada. Nada mueve dinero real: el agente solo crea propuestas y la conexión con Belo (MCP) es de solo lectura. No hay credenciales ni claves en el repo.
 
+## Qué lo hace distinto (banca agéntica con control humano)
+- Auditoría con el porqué: `GET /api/front/audit`. Cada propuesta del agente guarda la regla que la activó, los datos que vio y quién decidió (el agente propone, la persona decide). Al aprobar o rechazar se agrega la decisión humana. `moneyMoved` siempre es 0.
+- Límites del agente: `GET /api/front/limits`. Qué puede hacer (leer, calcular, proponer), qué no (mover dinero sin aprobación, aprobar sus propias propuestas, pasar tus topes) y los topes por propuesta y por mes.
+- Belo real por MCP, solo lectura: `GET /api/front/belo` lee saldos, alcancías y movimientos en vivo cuando hay un token local (`npm run belo:login` en el computador de la persona). Sin token responde `{"connected":false}`. El demo público no lleva token y es 100% simulado.
+
 ## Correr
     npm install
     npm run dev          # :3000, Belo simulado
