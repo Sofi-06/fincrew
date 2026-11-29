@@ -10,24 +10,31 @@ export const DEMO_PASSWORD = "Demo1234";
 type User = { id: number; name: string; email: string; avatarUrl: string | null; hash: string; salt: string };
 const hash = (pw: string, salt: string) => crypto.scryptSync(pw, salt, 32).toString("hex");
 
+const users = new Map<string, User>();
+const tokens = new Map<string, string>();
+let nextId = 1;
+const add = (name: string, email: string, pw: string) => {
+  const salt = crypto.randomBytes(8).toString("hex");
+  const u: User = { id: nextId++, name, email: email.toLowerCase(), avatarUrl: null, salt, hash: hash(pw, salt) };
+  users.set(u.email, u); return u;
+};
+add("Demo Fincrew", DEMO_EMAIL, DEMO_PASSWORD);
+const pub = (u: User) => ({ id: u.id, name: u.name, email: u.email, avatarUrl: u.avatarUrl });
+const session = (u: User) => { const token = crypto.randomBytes(24).toString("hex"); tokens.set(token, u.email); return { token, user: pub(u) }; };
+
+export function currentUser(req: { headers: { authorization?: string } }): User | null {
+  const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
+  const e = m && tokens.get(m[1]);
+  return (e && users.get(e)) || null;
+}
+
+export function requireAuth(req: any, res: any, next: any) {
+  if (!currentUser(req)) return res.status(401).json({ error: "Sesión no válida." });
+  next();
+}
+
 export function authRouter() {
   const r = Router();
-  const users = new Map<string, User>();
-  const tokens = new Map<string, string>();
-  let nextId = 1;
-  const add = (name: string, email: string, pw: string) => {
-    const salt = crypto.randomBytes(8).toString("hex");
-    const u: User = { id: nextId++, name, email: email.toLowerCase(), avatarUrl: null, salt, hash: hash(pw, salt) };
-    users.set(u.email, u); return u;
-  };
-  add("Demo Fincrew", DEMO_EMAIL, DEMO_PASSWORD);
-  const pub = (u: User) => ({ id: u.id, name: u.name, email: u.email, avatarUrl: u.avatarUrl });
-  const session = (u: User) => { const token = crypto.randomBytes(24).toString("hex"); tokens.set(token, u.email); return { token, user: pub(u) }; };
-  const current = (req: any): User | null => {
-    const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
-    const e = m && tokens.get(m[1]);
-    return (e && users.get(e)) || null;
-  };
 
   r.post("/auth/register", (req, res) => {
     const p = z.object({ name: z.string().trim().min(1).max(80), email: z.string().trim().email(), password: z.string().min(6).max(100) }).safeParse(req.body);
@@ -41,10 +48,10 @@ export function authRouter() {
     if (!u || hash(pw, u.salt) !== u.hash) return res.status(401).json({ error: "Correo o contraseña incorrectos." });
     res.json(session(u));
   });
-  r.get("/auth/me", (req, res) => { const u = current(req); return u ? res.json({ user: pub(u) }) : res.status(401).json({ error: "Sesión no válida." }); });
+  r.get("/auth/me", (req, res) => { const u = currentUser(req); return u ? res.json({ user: pub(u) }) : res.status(401).json({ error: "Sesión no válida." }); });
   r.post("/auth/logout", (req, res) => { const m = /^Bearer (.+)$/.exec(req.headers.authorization || ""); if (m) tokens.delete(m[1]); res.json({ ok: true }); });
   r.patch("/auth/profile", (req, res) => {
-    const u = current(req); if (!u) return res.status(401).json({ error: "Sesión no válida." });
+    const u = currentUser(req); if (!u) return res.status(401).json({ error: "Sesión no válida." });
     const a = req.body?.avatarUrl;
     if (a !== null && (typeof a !== "string" || a.length > 400000)) return res.status(400).json({ error: "Imagen no válida." });
     u.avatarUrl = a; res.json({ user: pub(u) });
