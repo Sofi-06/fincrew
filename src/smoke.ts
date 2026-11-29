@@ -30,5 +30,7 @@ ok((await j("GET", "/api/front/budget")).categories.length === 6, "front: 6 cate
 ok((await j("GET", "/api/front/agents")).length === 4, "front: 4 agentes");
 ok((await j("GET", "/api/front/activity")).entries[0].title === "Transferencia a ahorro", "front: actividad con aprobacion");
 ok((await j("POST", "/api/front/chat", { text: "saldo" })).agent.from === "agent", "front: chat");
-ok((await j("POST", "/api/front/chat", { text: "cuánto gasté en comida" })).agent.text.startsWith("Comida: $450.000 de $600.000 (75%)"), "front: chat alineado con front");
+ok((await j("POST", "/api/front/chat", { text: "cuánto gasté en comida" })).agent.text.startsWith("En Comida llevas $450.000 de $600.000 (75%)"), "front: chat alineado con front");
+ok((await j("GET", "/api/front/belo")).connected === false, "front: /belo sin token -> connected:false");
+const why = (await j("POST", "/api/front/chat", { text: "por qué me propusiste eso" })).agent.text; console.log(why); ok(why.includes("Regla") || why.includes("regla"), "front: chat explica razón y regla");
 srv.close();
