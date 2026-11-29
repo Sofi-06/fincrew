@@ -3,6 +3,17 @@
 Agente de presupuesto y ahorro sobre el MCP de Belo (reto Banca agéntica, 30X x Makers).
 El agente propone, la persona decide: nada mueve plata sin aprobación.
 
+## Demo para el jurado
+- Front: https://fincrew-app.onrender.com
+- Backend: https://fincrew-b4u7.onrender.com (despertarlo: abrir https://fincrew-b4u7.onrender.com/health)
+
+Cómo entrar (3 pasos):
+1. Abre el backend en `/health` y espera el `{"ok":true...}` (el plan gratis se duerme: el primer arranque tarda ~50 s).
+2. Abre el front e inicia sesión con la cuenta demo: `demo@fincrew.app` / `Demo1234` (o crea una cuenta con cualquier correo en "Crear cuenta").
+3. Recorre Inicio, Presupuesto, Aprobaciones y el chat; aprueba o rechaza una propuesta del agente.
+
+Aviso: los datos de la demo son simulados y las cuentas viven en memoria (se borran al dormir o reiniciar el servicio). La cuenta demo es inventada. Nada mueve dinero real: el agente solo crea propuestas y la conexión con Belo (MCP) es de solo lectura. No hay credenciales ni claves en el repo.
+
 ## Correr
     npm install
     npm run dev          # :3000, Belo simulado
