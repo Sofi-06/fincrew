@@ -24,5 +24,4 @@ En Cloudflare: Workers & Pages, crear un Worker desde el repo.
 ## Pendiente antes de publicar
 
 - Video: poner el ID de YouTube en `data-youtube`, en `public/index.html`.
-- Equipo: completar el aporte de Juliana y revisar los demás.
 - Contacto: hoy apunta a los issues del repo; cambiar por un correo si el equipo prefiere.
